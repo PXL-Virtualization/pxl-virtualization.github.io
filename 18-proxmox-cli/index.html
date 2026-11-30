@@ -1894,7 +1894,7 @@
 <p>Snapshots en klonen kan je, zoals je reeds gezien hebt, ook in de webinterface maken. Hier doe je het met qm en pct, voor de Debian-VM 110 en de container 200 die je hierboven gemaakt hebt. Werk je met AlmaLinux, gebruik dan 111 in plaats van 110.</p>
 <h3 id="1851-snapshots-van-een-virtuele-machine">18.5.1 Snapshots van een virtuele machine<a class="headerlink" href="#1851-snapshots-van-een-virtuele-machine" title="Permanent link">&para;</a></h3>
 <p>Maak een snapshot van de Debian-VM. Debian staat op de schijf, dus de schijf bewaren volstaat. Met --description geef je er een beschrijving bij.</p>
-<div class="language-console highlight"><pre><span></span><code><span id="__span-33-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>snapshot<span class="w"> </span><span class="m">110</span><span class="w"> </span>voor-update<span class="w"> </span>--description<span class="w"> </span><span class="s2">"voor apt upgrade"</span>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-33-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>snapshot<span class="w"> </span><span class="m">110</span><span class="w"> </span>zonder-ram<span class="w"> </span>--description<span class="w"> </span><span class="s2">"zonder werkgeheugen"</span>
 </span></code></pre></div>
 <p>Controleer of de snapshot gelukt is. qm listsnapshot toont alle snapshots van de VM als een boom.</p>
 <div class="language-console highlight"><pre><span></span><code><span id="__span-34-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>listsnapshot<span class="w"> </span><span class="m">110</span>
@@ -1937,10 +1937,10 @@
 <p><img alt="" src="../assets/h18/image14.png" /></p>
 </blockquote>
 <p>Zet de VM terug naar de eerste snapshot. Die bevat geen werkgeheugen, dus na de rollback staat de VM uit. Start ze opnieuw en kijk of het bestand weg is.</p>
-<div class="language-console highlight"><pre><span></span><code><span id="__span-42-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>rollback<span class="w"> </span><span class="m">110</span><span class="w"> </span>voor-update
+<div class="language-console highlight"><pre><span></span><code><span id="__span-42-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>rollback<span class="w"> </span><span class="m">110</span><span class="w"> </span>zonder-ram
 </span><span id="__span-42-2"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>start<span class="w"> </span><span class="m">110</span>
 </span></code></pre></div>
-<p>Let op… We doen dat hier in en noVNC-console. We hebben immers na de voor-update snapshot de seriële poort geïnstalleerd.</p>
+<p>Let op… We doen dat hier in de noVNC-console. We hebben immers na de snapshot zonder-ram de seriële poort geïnstalleerd.</p>
 <div class="language-console highlight"><pre><span></span><code><span id="__span-43-1"><span class="gp">student@debian:~$ </span>ls<span class="w"> </span>fileX
 </span></code></pre></div>
 <blockquote>
@@ -1948,7 +1948,7 @@
 </blockquote>
 <p>Je kan ook snapshots verwijderen als je die niet meer nodig hebt:</p>
 <div class="language-console highlight"><pre><span></span><code><span id="__span-44-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>delsnapshot<span class="w"> </span><span class="m">110</span><span class="w"> </span>met-ram
-</span><span id="__span-44-2"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>delsnapshot<span class="w"> </span><span class="m">110</span><span class="w"> </span>voor-update
+</span><span id="__span-44-2"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>delsnapshot<span class="w"> </span><span class="m">110</span><span class="w"> </span>zonder-ram
 </span></code></pre></div>
 <h3 id="1852-snapshots-van-een-container">18.5.2 Snapshots van een container<a class="headerlink" href="#1852-snapshots-van-een-container" title="Permanent link">&para;</a></h3>
 <p>Bij een container gebruik je dezelfde opdrachten met pct. Het werkgeheugen kan je bij een container niet bewaren. Met pct exec voer je vanaf pve een opdracht uit in de container, zonder in te loggen.</p>
@@ -1966,10 +1966,11 @@
 <h3 id="1853-klonen-en-templates">18.5.3 Klonen en templates<a class="headerlink" href="#1853-klonen-en-templates" title="Permanent link">&para;</a></h3>
 <p><img alt="" src="../assets/h18/image16.png" /></p>
 <p>Zet de Debian-VM uit en maak er een volledige kloon van. Die kloon zetten we om naar een template, zodat 110 bruikbaar blijft.</p>
-<blockquote>
 <div class="language-console highlight"><pre><span></span><code><span id="__span-46-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>shutdown<span class="w"> </span><span class="m">110</span>
+</span><span id="__span-46-2"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>clone<span class="w"> </span><span class="m">110</span><span class="w"> </span><span class="m">130</span><span class="w"> </span>--name<span class="w"> </span>debian-basis<span class="w"> </span>--full
 </span></code></pre></div>
-<p>root@pve:\~# qm clone 110 130 --name debian-basis –full<br><img alt="" src="../assets/h18/image17.png" /></p>
+<p><img alt="" src="../assets/h18/image17.png" /></p>
+<blockquote>
 <div class="language-console highlight"><pre><span></span><code><span id="__span-47-1"><span class="gp">root@pve:~# </span>qm<span class="w"> </span>template<span class="w"> </span><span class="m">130</span>
 </span></code></pre></div>
 <p><img alt="" src="../assets/h18/image18.png" /></p>
